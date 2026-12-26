@@ -66,6 +66,33 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Zip
 
 ---
 
+## 版本控制、桌面热部署与回滚
+
+仓库内置 [`scripts/version-control.ps1`](scripts/version-control.ps1)，统一管理 Git 提交、桌面生产目录原子热部署、标签发版与无损回滚（默认目标为桌面 `PriceMemoDesktop` 目录，可用 `-TargetDir` 覆盖）：
+
+```powershell
+# 查看仓库状态、桌面 SHA256 一致性、进程健康度与备份快照
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\version-control.ps1 -Action status
+
+# 跑通全部校验门禁后提交并推送
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\version-control.ps1 -Action save -Message "feat: describe change" -Push
+
+# 校验编译并原子热部署到桌面（加 -DryRun 仅预览不重启）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\version-control.ps1 -Action deploy -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\version-control.ps1 -Action deploy
+
+# 按 Git 标签/提交通过隔离 worktree 构建回滚（省略 -Ref 则恢复桌面最新 .bak 快照）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\version-control.ps1 -Action rollback -Ref v24.5.0 -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\version-control.ps1 -Action rollback -Ref v24.5.0
+
+# 打语义化标签发版、打包 ZIP、同步桌面并推送触发 GitHub Release 自动发布
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\version-control.ps1 -Action release -Version v24.6.0 -DeployDesktop -Push
+```
+
+推送 `v*` 标签后，[`.github/workflows/build.yml`](.github/workflows/build.yml) 会在 Windows runner 上自动执行校验、编译打包并创建/更新对应版本的 GitHub Release（附带便携 `.zip` 与 SHA256 校验值）。
+
+---
+
 ## 常用快捷键
 
 | 快捷键 | 功能 |
@@ -87,7 +114,8 @@ PriceMemoDesktop/
 ├── lib/                        # 官方 WebView2 运行时 DLL 与微软许可声明
 ├── scripts/
 │   ├── build.ps1               # 零 SDK Windows csc.exe 一键编译与打包脚本
-│   └── verify.ps1              # 正则超时、JS 语法、路径/密钥扫描与零警告编译校验
+│   ├── verify.ps1              # 正则超时、JS 语法、路径/密钥扫描与零警告编译校验
+│   └── version-control.ps1     # Git 提交、桌面原子热部署、标签发版与无损回滚脚本
 ├── .github/workflows/build.yml # Windows CI 自动校验与构建流水线
 ├── PriceMemoDesktop.csproj     # MSBuild / Visual Studio 工程文件
 ├── LICENSE                     # MIT 开源许可

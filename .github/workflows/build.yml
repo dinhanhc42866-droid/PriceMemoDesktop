@@ -8,6 +8,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -34,3 +37,20 @@ jobs:
           name: PriceMemoDesktop-win-x64
           path: dist/PriceMemoDesktop-*.zip
           if-no-files-found: error
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = "${{ github.ref_name }}"
+          $zip = "dist/PriceMemoDesktop-$ver-win-x64.zip"
+          $sha = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+          $notes = "Portable Windows x64 build for $ver.`n`nSHA256: ``$sha``"
+          gh release view $ver *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $ver $zip --clobber
+          } else {
+            gh release create $ver $zip --title "PriceMemoDesktop $ver" --notes $notes
+          }

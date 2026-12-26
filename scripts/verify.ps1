@@ -48,7 +48,10 @@ if ($missingTimeouts.Count -gt 0) {
 Write-Host "OK: $($csFiles.Count) C# files checked, 0 missing Regex timeouts."
 
 Write-Host '=== 2. Secret & Local Path Audit ==='
-$scanFiles = @($csFiles | ForEach-Object { $_.FullName }) + @($uiHtml)
+$scriptFiles = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File | Where-Object { $_.Name -ne 'verify.ps1' } | ForEach-Object { $_.FullName })
+$workflowDir = Join-Path $repoRoot '.github\workflows'
+$workflowFiles = if (Test-Path -LiteralPath $workflowDir) { @(Get-ChildItem -LiteralPath $workflowDir -Filter '*.yml' -File | ForEach-Object { $_.FullName }) } else { @() }
+$scanFiles = @($csFiles | ForEach-Object { $_.FullName }) + @($uiHtml) + $scriptFiles + $workflowFiles
 $badPatterns = @(
   'C:\\Users\\[A-Za-z0-9._-]+\\',
   'sk-[A-Za-z0-9]{20,}',
