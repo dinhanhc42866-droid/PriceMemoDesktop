@@ -1,0 +1,31 @@
+# Build outputs
+dist/
+bin/
+obj/
+*.exe
+*.pdb
+
+# Local runtime state & caches
+cache/
+backups/
+*.WebView2/
+tray-prices/
+price-targets.json
+price-alert-seen.json
+sub-ledger.json
+sub-ledger-seen.json
+benefit-seen.json
+window-bounds.json
+alerts-status.txt
+*-error.txt
+
+# Temp & editor files
+*.tmp
+*.bak
+*.log
+*.lnk
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

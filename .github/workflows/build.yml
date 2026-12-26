@@ -1,0 +1,36 @@
+name: Build & Verify
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for UI syntax validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run repository verification gates
+        shell: pwsh
+        run: ./scripts/verify.ps1
+
+      - name: Package portable Windows x64 archive
+        shell: pwsh
+        run: ./scripts/build.ps1 -Zip -Version "${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}"
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PriceMemoDesktop-win-x64
+          path: dist/PriceMemoDesktop-*.zip
+          if-no-files-found: error

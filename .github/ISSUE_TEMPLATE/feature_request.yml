@@ -1,0 +1,17 @@
+name: Feature Request
+description: Propose a new radar engine, pricing source, or UI improvement
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem & Proposal
+      description: Describe the pricing category, public data source, or workflow improvement
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public Data Source / Feed URL (if applicable)
+      placeholder: https://...
